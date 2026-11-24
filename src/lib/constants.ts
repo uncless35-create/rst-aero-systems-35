@@ -55,6 +55,15 @@ export const SITE = {
   telegramBot: "rst_aero_bot",
 };
 
+/** Продавец — реквизиты для подвала, «Контактов», политики и фидов. */
+export const SELLER = {
+  name: "Индивидуальный предприниматель Анохина Юлия Сергеевна",
+  shortName: "ИП Анохина Юлия Сергеевна",
+  address: "353924, Россия, Краснодарский край, г. Новороссийск, пр-кт Ленина, д. 99, кв. 213",
+  inn: "422003136590",
+  ogrnip: "325237500247660",
+};
+
 /** Характеристика товара (хранится в Product.attributes как JSON). */
 export type ProductAttribute = { name: string; value: string };
 

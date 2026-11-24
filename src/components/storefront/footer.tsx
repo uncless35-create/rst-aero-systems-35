@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { TelegramIcon } from "@/components/storefront/telegram-icon";
-import { SITE } from "@/lib/constants";
+import { SELLER, SITE } from "@/lib/constants";
 import { telegramBotUrl } from "@/lib/telegram-link";
 
 export function Footer() {
@@ -44,8 +44,11 @@ export function Footer() {
           ) : null}
         </div>
       </div>
-      <div className="border-t border-border py-6 text-center text-xs text-muted-foreground">
-        © {new Date().getFullYear()} RST AERO SYSTEMS. Все права защищены.
+      <div className="space-y-1 border-t border-border px-4 py-6 text-center text-xs text-muted-foreground">
+        <p>© {new Date().getFullYear()} RST AERO SYSTEMS. Все права защищены.</p>
+        <p>
+          {SELLER.shortName}, ИНН {SELLER.inn}, ОГРНИП {SELLER.ogrnip}
+        </p>
       </div>
     </footer>
   );

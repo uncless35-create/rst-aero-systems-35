@@ -1,4 +1,4 @@
-import { SITE } from "@/lib/constants";
+import { SELLER, SITE } from "@/lib/constants";
 
 export type FeedProduct = {
   id: string;
@@ -151,7 +151,7 @@ export function buildProductFeed(
     `<yml_catalog date="${now.toISOString().slice(0, 16).replace("T", " ")}">`,
     "  <shop>",
     `    <name>${xml(SITE.name)}</name>`,
-    `    <company>${xml(SITE.name)}</company>`,
+    `    <company>${xml(SELLER.name)}</company>`,
     `    <url>${xml(new URL("/", base).toString())}</url>`,
     '    <currencies><currency id="RUB" rate="1"/></currencies>',
     "    <categories>",

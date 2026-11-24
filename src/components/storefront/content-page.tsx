@@ -1,4 +1,6 @@
-export function ContentPage({ title, body }: { title: string; body: string }) {
+import type { ReactNode } from "react";
+
+export function ContentPage({ title, body, children }: { title: string; body: string; children?: ReactNode }) {
   return (
     <div className="mx-auto max-w-3xl px-4 pt-8 pb-8">
       <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
@@ -7,6 +9,7 @@ export function ContentPage({ title, body }: { title: string; body: string }) {
           line.trim() ? <p key={i}>{line}</p> : <br key={i} />
         )}
       </div>
+      {children}
     </div>
   );
 }

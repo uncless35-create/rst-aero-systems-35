@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ContentPage } from "@/components/storefront/content-page";
+import { SELLER } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Политика конфиденциальности",
@@ -7,9 +8,13 @@ export const metadata: Metadata = {
   alternates: { canonical: "/privacy" },
 };
 
-const BODY = `Дата обновления: 13 июля 2026 года.
+const BODY = `Дата обновления: 24 ноября 2026 года.
 
-Настоящая политика описывает, как RST AERO SYSTEMS обрабатывает данные посетителей интернет-магазина.
+Настоящая политика описывает, как интернет-магазин RST AERO SYSTEMS обрабатывает данные посетителей.
+
+Оператор персональных данных
+
+Оператор — ${SELLER.name} (ИНН ${SELLER.inn}, ОГРНИП ${SELLER.ogrnip}), адрес: ${SELLER.address}. Связаться с оператором можно по электронной почте rst-aero@mail.ru.
 
 Какие данные обрабатываются
 

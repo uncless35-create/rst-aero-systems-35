@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlertTriangle, Boxes, Building2, Compass, CreditCard, MessageCircle, Package, SearchCheck, ShoppingCart } from "lucide-react";
+import { AlertTriangle, Boxes, Compass, CreditCard, MessageCircle, Package, SearchCheck, ShoppingCart } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { StatusBadge } from "@/components/storefront/status-badge";
 import { formatRub } from "@/lib/money";
@@ -18,7 +18,7 @@ export const metadata = { title: "Дашборд" };
 export default async function AdminDashboard() {
   const onlinePaymentConfigured = isTbankConfigured() || isYookassaConfigured();
   const sourcesSince = sourcesPeriodStart();
-  const [productsCount, categoriesCount, newOrders, stockProducts, recentOrders, reviewProducts, openChats, possiblePlaceholderStock, contactsContent, sourceGroups] =
+  const [productsCount, categoriesCount, newOrders, stockProducts, recentOrders, reviewProducts, openChats, possiblePlaceholderStock, sourceGroups] =
     await Promise.all([
       prisma.product.count(),
       prisma.category.count(),
@@ -46,10 +46,6 @@ export default async function AdminDashboard() {
           variants: { none: {} },
         },
       }),
-      prisma.siteContent.findUnique({
-        where: { key: "contacts" },
-        select: { body: true },
-      }),
       prisma.order.groupBy({
         by: ["trafficSource"],
         where: { createdAt: { gte: sourcesSince }, status: { not: "CANCELLED" } },
@@ -66,7 +62,6 @@ export default async function AdminDashboard() {
     }))
     .sort((a, b) => b.count - a.count || b.totalKopecks - a.totalKopecks);
   const maxSourceCount = Math.max(1, ...orderSources.map((s) => s.count));
-  const sellerRequisitesMissing = !contactsContent?.body.match(/\bИНН\b/i);
 
   const lowStock = stockProducts
     .map((product) => ({
@@ -109,7 +104,7 @@ export default async function AdminDashboard() {
         })}
       </div>
 
-      {reviewProducts > 0 || possiblePlaceholderStock > 0 || !onlinePaymentConfigured || sellerRequisitesMissing ? (
+      {reviewProducts > 0 || possiblePlaceholderStock > 0 || !onlinePaymentConfigured ? (
         <div className="space-y-3">
           {reviewProducts > 0 ? (
             <Link href="/admin/products" className="flex items-start gap-3 rounded-3xl border border-amber-500/30 bg-amber-500/10 p-5 text-sm">
@@ -128,12 +123,6 @@ export default async function AdminDashboard() {
               <CreditCard className="mt-0.5 size-5 shrink-0 text-sky-700 dark:text-sky-300" />
               <span><strong>Онлайн-оплата не подключена.</strong> Заказ создаётся без платёжной ссылки, после чего менеджеру нужно связаться с покупателем и согласовать оплату.</span>
             </div>
-          ) : null}
-          {sellerRequisitesMissing ? (
-            <Link href="/admin/pages" className="flex items-start gap-3 rounded-3xl border border-rose-500/30 bg-rose-500/10 p-5 text-sm">
-              <Building2 className="mt-0.5 size-5 shrink-0 text-rose-700 dark:text-rose-300" />
-              <span><strong>Не заполнены реквизиты продавца.</strong> Добавьте в «Контакты» полное наименование или ФИО и статус продавца, адрес, ИНН, а также ОГРН/ОГРНИП, если применимо.</span>
-            </Link>
           ) : null}
         </div>
       ) : null}
