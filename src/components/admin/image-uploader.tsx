@@ -6,7 +6,7 @@ import { Upload, Link2, Trash2, ArrowUp, ArrowDown, Loader2 } from "lucide-react
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { uploadImageAction } from "@/actions/admin/upload";
+import { isAllowedProductImageUrl } from "@/lib/product-image-url";
 
 export type ImageValue = { url: string; alt?: string | null };
 
@@ -24,13 +24,9 @@ export function ImageUploader({
   function addUrl() {
     const trimmed = url.trim();
     if (!trimmed) return;
-    if (!trimmed.startsWith("/")) {
-      try {
-        new URL(trimmed);
-      } catch {
-        toast.error("Некорректная ссылка");
-        return;
-      }
+    if (!isAllowedProductImageUrl(trimmed)) {
+      toast.error("Подойдёт адрес фото на сайте (/products/… или /uploads/…). Другие фото загрузите файлом");
+      return;
     }
     onChange([...value, { url: trimmed }]);
     setUrl("");
@@ -40,16 +36,22 @@ export function ImageUploader({
     const file = e.target.files?.[0];
     if (!file) return;
     setUploading(true);
-    const fd = new FormData();
-    fd.set("file", file);
-    const res = await uploadImageAction(fd);
-    setUploading(false);
-    if (fileRef.current) fileRef.current.value = "";
-    if (res.ok) {
-      onChange([...value, { url: res.url }]);
-      toast.success("Изображение загружено");
-    } else {
-      toast.error(res.error);
+    try {
+      const fd = new FormData();
+      fd.set("file", file);
+      const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
+      const data: { url?: string; error?: string } = await res.json().catch(() => ({}));
+      if (res.ok && data.url) {
+        onChange([...value, { url: data.url }]);
+        toast.success("Изображение загружено");
+      } else {
+        toast.error(data.error ?? (res.status === 413 ? "Файл больше 15 МБ" : "Не удалось загрузить изображение"));
+      }
+    } catch {
+      toast.error("Нет связи с сервером, попробуйте ещё раз");
+    } finally {
+      setUploading(false);
+      if (fileRef.current) fileRef.current.value = "";
     }
   }
 
@@ -98,7 +100,7 @@ export function ImageUploader({
           <Input
             value={url}
             onChange={(e) => setUrl(e.target.value)}
-            placeholder="Supabase HTTPS или /products/…"
+            placeholder="/products/… или /uploads/…"
             onKeyDown={(e) => {
               if (e.key === "Enter") {
                 e.preventDefault();
@@ -114,7 +116,14 @@ export function ImageUploader({
           {uploading ? <Loader2 className="size-4 animate-spin" /> : <Upload className="size-4" />}
           Загрузить файл
         </Button>
-        <input ref={fileRef} type="file" accept="image/*" onChange={onFile} className="hidden" />
+        {/* Точный список, а не image/*: тогда iPhone сам отдаёт HEIC-снимки в JPEG */}
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp,image/avif"
+          onChange={onFile}
+          className="hidden"
+        />
       </div>
     </div>
   );

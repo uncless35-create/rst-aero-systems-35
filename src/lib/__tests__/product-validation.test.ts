@@ -87,5 +87,7 @@ describe("product admin validation", () => {
       alt: "TX15 MAX",
     }).success).toBe(true);
     expect(productImageSchema.safeParse({ url: "https://example.com/image.jpg" }).success).toBe(false);
+    expect(productImageSchema.safeParse({ url: "https://abc.supabase.co/image.jpg" }).success).toBe(false);
+    expect(productImageSchema.safeParse({ url: "/uploads/../.env" }).success).toBe(false);
   });
 });

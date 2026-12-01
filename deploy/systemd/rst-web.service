@@ -9,9 +9,11 @@ User=rst
 Group=rst
 WorkingDirectory=/srv/rst/current
 Environment=NODE_ENV=production
-ExecStart=/usr/bin/node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3000
+# keepAlive дольше, чем у nginx (60 с): иначе Node закрывает соединение под запросом и он падает.
+ExecStart=/usr/bin/node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3000 --keepAliveTimeout 75000
 Restart=always
 RestartSec=3
+SuccessExitStatus=143
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=full

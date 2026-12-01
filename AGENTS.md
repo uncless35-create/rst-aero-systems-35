@@ -32,4 +32,4 @@ Recent commits use concise Russian, feature-scoped subjects such as `Оплат�
 
 ## Security & Configuration
 
-Copy `.env.example` locally, but never commit `.env*` or credentials. The current Prisma schema uses PostgreSQL and requires both `DATABASE_URL` and `DIRECT_URL`. Treat payment, Supabase service-role, CDEK, Telegram, and Auth.js secrets as server-only; only expose variables intentionally prefixed with `NEXT_PUBLIC_`.
+Copy `.env.example` locally, but never commit `.env*` or credentials. The current Prisma schema uses PostgreSQL and requires both `DATABASE_URL` and `DIRECT_URL`. Treat payment, CDEK, Telegram, and Auth.js secrets as server-only; only expose variables intentionally prefixed with `NEXT_PUBLIC_`.

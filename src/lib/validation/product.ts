@@ -1,27 +1,11 @@
 import { z } from "zod";
-
-function isAllowedProductImageUrl(value: string): boolean {
-  if (
-    !value.includes("..") &&
-    /^\/(products|category-covers)\/[A-Za-z0-9_./%-]+$/.test(value)
-  ) {
-    return true;
-  }
-  try {
-    const url = new URL(value);
-    if (url.protocol !== "https:") return false;
-    if (url.hostname.endsWith(".supabase.co")) return true;
-    return url.hostname === "radiomasterrc.com" && url.pathname.startsWith("/cdn/shop/files/");
-  } catch {
-    return false;
-  }
-}
+import { isAllowedProductImageUrl } from "@/lib/product-image-url";
 
 export const productImageSchema = z.object({
   url: z
     .string()
     .trim()
-    .refine(isAllowedProductImageUrl, "Разрешены локальные изображения и HTTPS-ссылки Supabase"),
+    .refine(isAllowedProductImageUrl, "Фото должно лежать на сайте: /products/… или /uploads/…"),
   alt: z.string().optional().nullable(),
 });
 

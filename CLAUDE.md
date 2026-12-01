@@ -15,11 +15,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   (`@radix-ui/react-slot|label|dialog|switch`) + `class-variance-authority`. shadcn CLI не используется.
 - **Framer Motion** — пакет `motion`, импорт из `motion/react`.
 - **Prisma 6** (НЕ 7 — v7 требует driver-адаптеры; намеренно откатились ради простоты).
-- **БД: SQLite локально** ([prisma/dev.db](prisma/), `provider = "sqlite"`), **PostgreSQL (Supabase) в проде**.
+- **БД: SQLite локально** ([prisma/dev.db](prisma/), `provider = "sqlite"`), **PostgreSQL на сервере в проде**.
   Схема переносимая: статусы и JSON хранятся строками — работает на обоих провайдерах.
 - **Auth.js v5** (`next-auth@beta`) Credentials + JWT, роли `CUSTOMER`/`ADMIN`, пароли `bcryptjs`.
 - **ЮKassa** REST API v3 (карты + СБП) через `fetch`; при отсутствии ключей — деградирует (заказ без онлайн-оплаты).
-- **Supabase Storage** для фото товаров (bucket `product-images`); без него фото добавляются ссылкой.
+- **Фото из админки — на диске сервера** (`UPLOADS_DIR`, в проде `/srv/rst/shared/uploads`): загрузка через
+  [api/admin/upload](src/app/api/admin/upload/route.ts), `sharp` приводит к JPEG ≤2000 px ([uploads.ts](src/lib/uploads.ts)),
+  отдаёт роут `/uploads/products/<uuid>.jpg`. Фото каталога по-прежнему в `public/products/`. Supabase больше не используется.
 - **Zustand + persist** — корзина и избранное (клиентские, localStorage).
 - **react-hook-form + zod**, **sonner** (тосты). **pnpm**. Прод — **свой сервер в Москве** (Timeweb Cloud),
   см. «Прод-сервер» ниже; Vercel больше не основной хостинг.
@@ -54,6 +56,7 @@ Node установлен через **nvm** (`~/.nvm`). В неинтеракт
 - **Цены/остатки заказа считаются на сервере** из БД, данным клиента не доверяем. `OrderItem` хранит
   снимок `productName`/`variantName`/`priceKopecks`. Остатки списываются в транзакции.
 - **Все мутации — Server Actions** в [src/actions/](src/actions/) (админские — под `admin/`, каждая вызывает `assertAdmin()`).
+  Исключение — загрузка фото: у экшенов лимит тела 1 МБ, а роут проверяет роль до чтения файла.
 - **Auth split:** [auth.config.ts](src/lib/auth.config.ts) (edge-safe, без Prisma — для middleware) +
   [auth.ts](src/lib/auth.ts) (Node, Credentials+Prisma). [middleware.ts](src/middleware.ts) защищает
   `/admin/*` (роль ADMIN) и `/account/*`. ⚠️ Next 16 предупреждает, что `middleware`→`proxy` (пока работает).
@@ -112,7 +115,7 @@ Node установлен через **nvm** (`~/.nvm`). В неинтеракт
   `about`/`delivery-payment`/`contacts` (из `SiteContent`), `privacy`.
 - `src/app/admin/` — `login` (вне chrome) + `(panel)/*` (guard-layout + сайдбар): `dashboard`,
   `products` (+`new`, `[id]/edit`), `categories`, `delivery-methods`, `orders` (+`[id]`), `pages`.
-- `src/app/api/` — `auth/[...nextauth]`, `webhooks/yookassa|tbank|telegram|cdek`, `cdek`, `chat/*`.
+- `src/app/api/` — `auth/[...nextauth]`, `webhooks/yookassa|tbank|telegram|cdek`, `cdek`, `chat/*`, `admin/upload`.
 
 ## Прод-сервер
 
@@ -130,7 +133,7 @@ Node установлен через **nvm** (`~/.nvm`). В неинтеракт
   `www`/`http` → `https://rst-aero.ru`.
 - **БД — PostgreSQL 17 на сервере** (база и роль `rst`, доступ только с localhost; перенесена из Supabase
   04.11.2026). Каждую ночь делается копия в `/srv/rst/backups/` ([backup-db.sh](deploy/backup-db.sh),
-  хранится 14 дней). **Локальный `.env` смотрит в Supabase — это уже не прод.** Скрипты против прода
+  хранится 14 дней; туда же копируются фото из админки). **Локальный `.env` смотрит в Supabase — это уже не прод.** Скрипты против прода
   (сид, `content:apply`) запускать через туннель: `ssh -i ~/.ssh/rst_deploy -N -L 5433:localhost:5432 root@186.246.5.70`
   и `DATABASE_URL`/`DIRECT_URL` = `postgresql://rst:<пароль из /root/.rst-db-password>@localhost:5433/rst`.
 - **Vercel** пока собирает каждый push, но домен на него не смотрит. Там все запросы переписываются

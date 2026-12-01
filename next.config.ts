@@ -5,8 +5,6 @@ const nextConfig: NextConfig = {
     // Оптимизированные изображения кешируются надолго (31 день) — не перекачиваются каждый раз
     minimumCacheTTL: 2678400,
     remotePatterns: [
-      // Supabase Storage (загрузка фото из админки)
-      { protocol: "https", hostname: "*.supabase.co" },
       // Официальное фото TX15 MAX, пока для фактической партии нет собственного снимка.
       { protocol: "https", hostname: "radiomasterrc.com", pathname: "/cdn/shop/files/**" },
     ],
